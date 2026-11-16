@@ -1,4 +1,4 @@
-# 과거 결과 replay 실행
+# 설치와 실행
 
 ```bash
 pip install -r requirements.txt
@@ -15,4 +15,4 @@ python start.py
 
 `main`에는 모델·서비스·문서가 함께 있습니다. [모델 자료 준비](https://github.com/minsu0011/kr-frontwatch-ai/blob/main/model_runtime/README.md) · [소스와 배포](https://github.com/minsu0011/kr-frontwatch-ai/blob/main/docs/branches.md)
 
-모델 코드는 [전체 연결도](https://github.com/minsu0011/kr-frontwatch-ai/wiki/Architecture)의 파일별 안내를 따라 읽을 수 있습니다. `original_features.py` → `06_KR_ADAPTER_MANIFEST.json`의 입력 순서 → `kr_adapter.py` → `kr_anomaly.py` → `risk_index.py`가 계산 경로이고, `replay.py`와 `app/model_bridge.py`가 지정 사례를 API에 연결합니다. 미국 연구 모델과 한국 runtime은 별개입니다.
+특징별 수식과 adapter·모델·API의 연결은 [구성 요소와 데이터 흐름](https://github.com/minsu0011/kr-frontwatch-ai/wiki/Architecture)에 있습니다.

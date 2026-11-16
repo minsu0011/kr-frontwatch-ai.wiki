@@ -1,4 +1,4 @@
-# 연구 계보와 현재 serving 구조
+# 모델과 알고리즘
 
 ## 미국 연구 단계
 
@@ -12,26 +12,10 @@
 
 미국 Hybrid의 모델 카드에서는 Market raw16 + Evidence3의 19개 입력 열을 11개 변환 차원으로 다룹니다. 이 구조는 현재 한국의 24-feature 모델과 다릅니다. 두 모델을 동일한 최종 모델이라고 설명하지 않습니다.
 
-## 한국 데이터 모델
+## 현재 한국 runtime
 
-과거 한국 시계열에서 계산한 특징을 Isolation Forest와 adapter로 처리합니다. 입력은 자기 이력·peer·시장 맥락의 이상 정도를 표현하며, 독립 사건 label을 충분히 갖춘 감독학습 사건 확률이 아닙니다.
+한국 모델의 24개 입력, 분포 변환, Isolation Forest와 점수 정책은 [구성 요소와 데이터 흐름](https://github.com/minsu0011/kr-frontwatch-ai/wiki/Architecture)에 모았습니다. 미국 Hybrid는 Market raw16 + Evidence3의 19개 입력을 11개 변환 차원으로 다루며, 한국 모델과 별도입니다.
 
-미국 donor는 방향 참고입니다. 미국 학습 계수나 calibration을 한국시장에 재사용하지 않는 이유는 시장 구조·label·자료 coverage가 다르기 때문입니다.
+## 서비스 연결
 
-## Serving 분리
-
-```text
-offline 특징·모델 계산 → 고정 결과와 점수 정책
-                                  ↓
-                           manifest 무결성 확인
-                                  ↓
-                  frozen_replay → FastAPI → browser
-```
-
-[app/frozen_replay.py](https://github.com/minsu0011/kr-frontwatch-ai/blob/main/app/frozen_replay.py)가 결과를 읽고, [app/main.py](https://github.com/minsu0011/kr-frontwatch-ai/blob/main/app/main.py)가 API와 정적 화면을 연결합니다. [app/model_bridge.py](https://github.com/minsu0011/kr-frontwatch-ai/blob/main/app/model_bridge.py)는 선택적인 지정 사례 replay입니다.
-
-`start.py`는 한 Uvicorn worker로 시작합니다. 일반 웹 의존성과 모델 의존성을 분리했고, 캐시가 없거나 맞지 않으면 임의 결과를 만들어 정상 응답하지 않습니다.
-
-## 지수와 확률
-
-`risk_index`, `confidence_index`, `activation_index` 등은 정책에 따른 표시 지수입니다. 높은 지수가 불법행위 가능성이나 미래 수익 확률인 것은 아닙니다. 데이터가 제한된 상태와 정상적인 상태도 구분해야 합니다.
+일반 웹 요청은 [frozen_replay](https://github.com/minsu0011/kr-frontwatch-ai/blob/main/app/frozen_replay.py)의 과거 결과 캐시를 읽습니다. 선택적인 [model_bridge](https://github.com/minsu0011/kr-frontwatch-ai/blob/main/app/model_bridge.py)는 지정된 과거 사례를 재생합니다. 자료 준비와 시작 조건은 [설치와 실행](https://github.com/minsu0011/kr-frontwatch-ai/wiki/How-to-Run), 독립 검증의 범위는 [평가 문서](https://github.com/minsu0011/kr-frontwatch-ai/wiki/Validation-and-Results)를 참고하세요.
